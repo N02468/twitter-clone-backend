@@ -1,19 +1,48 @@
+import dns from 'dns';
+dns.setServers(['1.1.1.1','8.8.8.8']);
+
 // Importing the Express library and loading environment variables from a .env file
-const express = require("express");
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import signupRoutes from "./routes/SignupRoutes.js"; // adjust path
+import loginRoutes from "./routes/LoginRoutes.js"; // adjust path
+import connectDB from "./db/db.js";
 
-require("dotenv").config();
-
+dotenv.config();
 // Creating an instance of the Express application
 const app = express();
 
+// Middleware to enable CORS and parse JSON request bodies
+app.use(cors(
+  {
+    origin: "http://localhost:5173", // Allow requests from this origin
+    methods: ["GET", "POST", "PUT", "DELETE"], // Allow only GET and POST methods
+    allowedHeaders: ["Content-Type", "Authorization"] // Allow these headers in requests
+
+  }
+));
+app.use(express.json());
+// Routes
+
+// Connect DB
+connectDB();
+
+// Routes
+app.use("/api/v1/signup", signupRoutes);
+app.use("/api/v1/login", loginRoutes);
+
+// Test route
+
+
 app.get("/", (req, res) => {
   res.send(`
-    <style>
+      <style>
       * {
         background-color: black;
         color: white;
       }
-
+       
       body {
         font-family: 'Comic Neue', cursive;
         display: flex;
@@ -57,8 +86,8 @@ app.get("/", (req, res) => {
   `);
 });
 
-app.get("/signup", (req, res) => {
-    res.send(`
+app.get("/api/v1/signup", (req, res) => {
+  res.send(`
     <style>
     * {
     background-color: black;
@@ -98,8 +127,8 @@ app.get("/signup", (req, res) => {
     <h1>please signup at your <span style="color: #1DA1F2;">twitter</span> account.</h1>`);
 });
 
-app.get("/login", (req, res) => {
-    res.send(`
+app.get("/api/v1/login", (req, res) => {
+  res.send(`
     <style>
     * {
     background-color: black;
@@ -139,8 +168,9 @@ app.get("/login", (req, res) => {
     <h1>please login at your <span style="color: #1DA1F2;">twitter</span> account.</h1>`);
 });
 
+
+
 app.listen(process.env.PORT, () => {
-    console.log(`Example app listening on port http://localhost:${process.env.PORT}`);
+  console.log(`Example app listening on port http://localhost:${process.env.PORT}`);
 });
 //we create a server using express and listen on port 4000. When we access the root URL ("/"), it sends a response with "Hello World!" styled with the Comic Neue font. Additionally, when we access the "/twitter" URL, it sends a response with "Welcome to twitter page".
-    
